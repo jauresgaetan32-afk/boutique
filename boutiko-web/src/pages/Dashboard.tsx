@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
 import { ArrowUpRight, ArrowDownRight, AlertCircle } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
-import { formatPrix } from '../utils/format'; // On utilisera notre fonction
+import { formatPrix } from '../utils/format';
 
 // Données simulées pour correspondre à la maquette
 const stats = {
@@ -16,7 +15,7 @@ const ventesSemaine = [
   { jour: 'L', montant: 35000 },
   { jour: 'M', montant: 42000 },
   { jour: 'M', montant: 28000 },
-  { jour: 'J', montant: 55000 },
+  { jour: 'J', montant: 75000 },
   { jour: 'V', montant: 38000 },
   { jour: 'S', montant: 65000 }, // Le pic en orange
   { jour: 'D', montant: 30000 },
@@ -36,6 +35,9 @@ const dernieresVentes = [
 ];
 
 export default function Dashboard() {
+  // Calcul du montant maximum pour rendre les barres proportionnelles
+  const maxMontant = Math.max(...ventesSemaine.map(v => v.montant));
+
   return (
     <div className="space-y-6">
       {/* 1. Cartes de statistiques (Haut de la maquette) */}
@@ -65,12 +67,14 @@ export default function Dashboard() {
         <Card className="lg:col-span-2" title="Ventes des 7 derniers jours">
           <div className="h-64 flex items-end justify-between gap-4 mt-6">
             {ventesSemaine.map((vente, index) => (
-              <div key={index} className="flex flex-col items-center flex-1 gap-2 group">
+              // Ajout de h-full et justify-end pour que les barres aient une référence de hauteur
+              <div key={index} className="flex flex-col items-center flex-1 gap-2 h-full justify-end group">
                 <div 
                   className={`w-full max-w-[40px] rounded-t-md transition-all ${
                     index === 5 ? 'bg-action' : 'bg-boutiko hover:bg-boutiko-dark'
                   }`}
-                  style={{ height: `${(vente.montant / 70000) * 100}%` }}
+                  // Calcul dynamique avec le maxMontant
+                  style={{ height: `${(vente.montant / maxMontant) * 100}%` }}
                 ></div>
                 <span className="text-xs text-gray-500 font-medium">{vente.jour}</span>
               </div>
